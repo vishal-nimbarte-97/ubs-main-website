@@ -14,6 +14,9 @@ import { FormsModule } from '@angular/forms';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
 
+import { AcademicYearService, defaultAcademicYear } from '../../services/admin/academic-year.service';
+
+
 import {
   ProgrammeTrack,
   Counter,
@@ -56,6 +59,10 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   private adminContentService = inject(AdminContentService);
   private routerSubscription?: Subscription;
   private bannerSubscription?: Subscription;
+
+  private academicYearService = inject(AcademicYearService);
+academicYear = defaultAcademicYear();
+
 
   @ViewChild('countersSection') countersSection?: ElementRef<HTMLElement>;
   @ViewChild('campusVideoRef') campusVideoRef?: ElementRef<HTMLVideoElement>;
@@ -241,6 +248,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit(): void {
     this.events = this.siteContentService.getEvents();
+    this.academicYearService.get().subscribe((year) => (this.academicYear = year));
     this.news = this.siteContentService.getNews();
     this.adminContentService.getPeople().subscribe((people) => {
       this.principalProfile =

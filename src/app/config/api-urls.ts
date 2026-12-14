@@ -118,4 +118,9 @@ export const API_URLS = {
     track: `${API_BASE_URL}/Visit/Track`,
     count: `${API_BASE_URL}/Visit/Count`,
   },
+
+  academicYear: {
+    get: `${API_BASE_URL}/AcademicYear/Get`,
+    save: `${API_BASE_URL}/AcademicYear/Save`,
+  },
 };

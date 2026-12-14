@@ -7,6 +7,7 @@ import { QuillModule, QuillModules } from 'ngx-quill';
 import { LiveStatusService } from '../../services/dashboard/live-status.service';
 import { AuthService } from '../../services/auth/auth.service';
 import { SiteContentService } from '../../services/admin/site-content.service';
+import { AcademicYearService, defaultAcademicYear } from '../../services/admin/academic-year.service';
 import {
   AdminContentService,
   AdmissionsConfig,
@@ -46,7 +47,8 @@ type SectionId =
   | 'community'
   | 'student-zone'
   | 'staff'
-  | 'visitors';
+  | 'visitors'
+  | 'academic-year';
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -120,6 +122,10 @@ export class DashboardComponent implements OnInit {
   galleryEventUploadPreviews: { fileName: string; imageUrl: string }[] = [];
   galleryEventError = '';
   galleryEventSaving = false;
+
+  academicYearValue = '';
+academicYearMessage = '';
+academicYearError = '';
 
   get galleryCategoryOptions(): string[] {
     return Array.from(
@@ -320,6 +326,7 @@ export class DashboardComponent implements OnInit {
     { id: 'community', label: 'Community', icon: 'fa-people-group' },
     // { id: 'student-zone', label: 'Student Zone', icon: 'fa-school' },
     { id: 'visitors', label: 'Visitors', icon: 'fa-chart-line' },
+    { id: 'academic-year', label: 'Academic Year', icon: 'fa-calendar-days' },
   ];
 
   activeSection: SectionId = 'live';
@@ -331,6 +338,7 @@ export class DashboardComponent implements OnInit {
     private siteContent: SiteContentService,
     private adminContent: AdminContentService,
     private sanitizer: DomSanitizer,
+    private academicYearService: AcademicYearService,
     @Inject(PLATFORM_ID) private platformId: object,
   ) {}
 
@@ -408,6 +416,25 @@ export class DashboardComponent implements OnInit {
     });
 
     this.adminContent.getStaff().subscribe((res) => (this.staff = res));
+    this.loadAcademicYear();
+  }
+
+  get academicYearOptions(): string[] {
+    const first = Number(defaultAcademicYear().slice(0, 4)) - 1;
+    return [0, 1, 2, 3].map((i) => `${first + i}-${String((first + i + 1) % 100).padStart(2, '0')}`);
+  }
+  
+  loadAcademicYear(): void {
+    this.academicYearService.get(true).subscribe((year) => (this.academicYearValue = year));
+  }
+  
+  saveAcademicYear(): void {
+    this.academicYearMessage = '';
+    this.academicYearError = '';
+    this.academicYearService.save(this.academicYearValue).subscribe({
+      next: () => (this.academicYearMessage = `Website now shows ${this.academicYearValue}.`),
+      error: (err) => (this.academicYearError = err?.error?.message || 'Could not save the academic year.'),
+    });
   }
 
   toggleLive(): void {

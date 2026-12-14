@@ -627,6 +627,28 @@
         </div>
       </section>
 
+      <section *ngIf="activeSection === 'academic-year'" class="panel">
+        <div class="content-form-card">
+          <h3>Academic Year</h3>
+          <p class="muted">
+            Shown on the home page banner ("Admissions are open for the academic year …").
+          </p>
+          <div class="form-grid two-col">
+            <label>
+              <span>Current admission year</span>
+              <select [(ngModel)]="academicYearValue">
+                <option *ngIf="academicYearValue && !academicYearOptions.includes(academicYearValue)"
+                  [value]="academicYearValue">{{ academicYearValue }}</option>
+                <option *ngFor="let y of academicYearOptions" [value]="y">{{ y }}</option>
+              </select>
+            </label>
+          </div>
+          <button class="primary-btn" type="button" (click)="saveAcademicYear()">Save academic year</button>
+          <p *ngIf="academicYearMessage" class="success-text">{{ academicYearMessage }}</p>
+          <p *ngIf="academicYearError" class="error-text">{{ academicYearError }}</p>
+        </div>
+      </section>
+
       <section *ngIf="activeSection === 'admissions'" class="panel">
         <div class="content-form-card">
           <h3>Admissions Essentials</h3>
